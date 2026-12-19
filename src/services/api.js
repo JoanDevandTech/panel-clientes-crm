@@ -122,7 +122,7 @@ export const apiRequest = async (endpoint, options = {}) => {
       // a forzar la misma recarga una y otra vez, agotando el límite de
       // 60 peticiones/min de la API (de ahí el "Too Many Attempts").
       if (typeof window !== 'undefined' && window.location.pathname !== '/portal/profile') {
-        window.location.href = '/portal/profile'
+        window.location.href = '/portal/profile?tab=seguridad'
       }
       throw new Error(errorData.message)
     }

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useState } from 'react'
-import { Link } from 'wouter'
+import { Link, useLocation } from 'wouter'
 import {
   ArrowLeft,
   User,
@@ -12,6 +12,7 @@ import {
   Check,
 } from 'lucide-react'
 import { useApi } from '../../hooks/useApi'
+import { useAuth } from '../../hooks/useAuth'
 
 import './profile/profile.css'
 import { PerfilHeader, PerfilTabs } from './profile/components'
@@ -74,7 +75,16 @@ export default function ProfilePage() {
   const { data, loading, error, refetch, setData } = useApi('/client/profile')
   const profile = data?.data ?? data
 
-  const [activeTab, setActiveTab] = useState('personal')
+  const { client, updateClient } = useAuth()
+  const [, setLocation] = useLocation()
+  const mustChangePassword = Boolean(client?.must_change_password)
+
+  // Con cambio de contraseña pendiente se abre directamente Seguridad, que es
+  // donde está el formulario (también si se llega con ?tab=seguridad).
+  const [activeTab, setActiveTab] = useState(() => {
+    const tab = new URLSearchParams(window.location.search).get('tab')
+    return mustChangePassword || tab === 'seguridad' ? 'seguridad' : 'personal'
+  })
   const [toasts, setToasts] = useState([])
   const [avatarOpen, setAvatarOpen] = useState(false)
   const [bannerOpen, setBannerOpen] = useState(false)
@@ -144,6 +154,11 @@ export default function ProfilePage() {
       onShowToast: showToast,
       updateProfilePartial,
       onOpenVerifyEmail: (kind) => setVerifyEmailKind(kind || 'primary'),
+      onPasswordChanged: () => {
+        if (!mustChangePassword) return
+        updateClient({ must_change_password: false })
+        setLocation('/portal/dashboard')
+      },
     }
     switch (activeTab) {
       case 'personal':
@@ -187,6 +202,22 @@ export default function ProfilePage() {
         onOpenAvatarModal={() => setAvatarOpen(true)}
         onOpenBannerModal={() => setBannerOpen(true)}
       />
+
+      {mustChangePassword && (
+        <div
+          role="alert"
+          style={{
+            margin: '16px 0',
+            padding: '12px 16px',
+            borderRadius: 10,
+            border: '1px solid var(--pf-amber)',
+            color: 'var(--pf-text-primary)',
+            fontSize: 14,
+          }}
+        >
+          Para empezar a usar el portal, cambia la contraseña temporal en la sección Seguridad.
+        </div>
+      )}
 
       <PerfilTabs tabs={tabs} active={activeTab} onChange={setActiveTab} />
 

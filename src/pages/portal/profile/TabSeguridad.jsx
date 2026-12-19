@@ -111,7 +111,7 @@ function mergeMethods(currentMethods) {
 
 /* ---------------- Componente principal ---------------- */
 
-export default function TabSeguridad({ profile, onShowToast, updateProfilePartial }) {
+export default function TabSeguridad({ profile, onShowToast, updateProfilePartial, onPasswordChanged }) {
   const twoFactor = profile?.two_factor || emptyTwoFactor()
   const securityAlerts = profile?.security_alerts || emptyAlerts()
 
@@ -152,6 +152,7 @@ export default function TabSeguridad({ profile, onShowToast, updateProfilePartia
       setCurrentPw('')
       setNewPw('')
       setConfirmPw('')
+      if (typeof onPasswordChanged === 'function') onPasswordChanged()
     } catch (err) {
       const msg = err?.data?.message || err?.message || 'No se pudo cambiar la contraseña'
       setPwError(msg)
